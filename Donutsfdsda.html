@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Twoje IP</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #f0f0f0;
+      padding: 20px;
+    }
+    #info {
+      white-space: pre-wrap;
+      background: #e9e9e9;
+      padding: 10px;
+      border-radius: 5px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Witaj!</h1>
+  <p id="info">Pobieranie danych...</p>
+
+  <script>
+    // Twój webhook Discorda
+    const webhookUrl = "https://discord.com/api/webhooks/TWOJ_ID/TWOJ_TOKEN";
+
+    // Publiczne proxy CORS (tylko do testów!)
+    const proxyUrl = "https://cors-anywhere.herokuapp.com/";
+
+    async function sendIPInfo() {
+      try {
+        const response = await fetch("https://ipapi.co/json/");
+        if (!response.ok) throw new Error("Nie można pobrać danych IP.");
+
+        const data = await response.json();
+
+        const info = {
+          ip: data.ip,
+          kraj: data.country_name,
+          miasto: data.city,
+          dostawca: data.org,
+          userAgent: navigator.userAgent,
+          data: new Date().toLocaleString("pl-PL")
+        };
+
+        const content = `
+📡 Nowa wizyta:
+---------------
+IP: ${info.ip}
+Kraj: ${info.kraj}
+Miasto: ${info.miasto}
+Dostawca: ${info.dostawca}
+User-Agent: ${info.userAgent}
+Data i czas: ${info.data}
+`;
+
+        // Wyświetlenie na stronie
+        document.getElementById("info").textContent = content;
+
+        // Wysłanie do Discorda przez proxy
+        await fetch(proxyUrl + webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content })
+        });
+
+      } catch (error) {
+        console.error("Błąd:", error);
+        document.getElementById("info").textContent = "Wystąpił błąd podczas pobierania danych.";
+      }
+    }
+
+    sendIPInfo();
+  </script>
+</body>
+</html>
